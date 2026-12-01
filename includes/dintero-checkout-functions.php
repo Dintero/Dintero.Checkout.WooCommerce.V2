@@ -441,6 +441,16 @@ function dintero_maybe_hold_mismatched_order( $order, $dintero_order, $transacti
 		return false;
 	}
 
+	// A zero total (e.g., a free trial) uses a payment token session, which has no amount.
+	if ( 0.0 === floatval( $order->get_total() ) ) {
+		return false;
+	}
+
+	// The plugin charges a renewal for the renewal order's own total, so there is no customer session to mix up.
+	if ( function_exists( 'wcs_order_contains_renewal' ) && wcs_order_contains_renewal( $order ) ) {
+		return false;
+	}
+
 	$max_diff     = 10; // Minor units, same as Dintero_Checkout_Ajax::dintero_verify_order_total().
 	$order_amount = Dintero_Checkout_Helper_Base::format_number( $order->get_total() );
 	$amount       = intval( $dintero_order['amount'] ?? 0 );
