@@ -126,6 +126,19 @@ class Dintero_Checkout_Order extends Dintero_Checkout_Helper_Base {
 	}
 
 	/**
+	 * Ids of the other orders, not counting subscriptions, that have the merchant reference.
+	 *
+	 * Subscriptions are skipped because they copy the reference from their own parent order.
+	 *
+	 * @param string   $merchant_reference The merchant reference.
+	 * @param WC_Order $order The order the reference is for.
+	 * @return int[]
+	 */
+	public static function get_other_order_ids_with_reference( $merchant_reference, $order ) {
+		return self::get_other_order_ids( $merchant_reference, $order, false, -1 );
+	}
+
+	/**
 	 * Whether another order already has the merchant reference.
 	 *
 	 * @param string   $merchant_reference The merchant reference.
@@ -133,10 +146,23 @@ class Dintero_Checkout_Order extends Dintero_Checkout_Helper_Base {
 	 * @return bool
 	 */
 	private static function is_reference_shared( $merchant_reference, $order ) {
+		return ! empty( self::get_other_order_ids( $merchant_reference, $order, true, 2 ) );
+	}
+
+	/**
+	 * Ids of the orders other than the given one that have the merchant reference.
+	 *
+	 * @param string   $merchant_reference The merchant reference.
+	 * @param WC_Order $order The order the reference is for.
+	 * @param bool     $include_subscriptions Whether a subscription with the reference counts.
+	 * @param int      $limit The maximum number of orders to look up, including the given order. -1 for all.
+	 * @return int[]
+	 */
+	private static function get_other_order_ids( $merchant_reference, $order, $include_subscriptions, $limit ) {
 		// A payment method change creates a session with the subscription's reference, but subscriptions and their statuses are not in the default query.
 		$types    = wc_get_order_types( 'view-orders' );
 		$statuses = array_keys( wc_get_order_statuses() );
-		if ( function_exists( 'wcs_get_subscription_statuses' ) ) {
+		if ( $include_subscriptions && function_exists( 'wcs_get_subscription_statuses' ) ) {
 			$types[]  = 'shop_subscription';
 			$statuses = array_merge( $statuses, array_keys( wcs_get_subscription_statuses() ) );
 		}
@@ -148,12 +174,12 @@ class Dintero_Checkout_Order extends Dintero_Checkout_Helper_Base {
 				'meta_key'     => '_dintero_merchant_reference', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 				'meta_value'   => $merchant_reference, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 				'meta_compare' => '=',
-				'limit'        => 2,
+				'limit'        => $limit,
 				'return'       => 'ids',
 			)
 		);
 
-		return ! empty( array_diff( array_map( 'intval', $order_ids ), array( $order->get_id() ) ) );
+		return array_values( array_diff( array_map( 'intval', $order_ids ), array( $order->get_id() ) ) );
 	}
 
 	/**
