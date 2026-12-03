@@ -5,8 +5,8 @@ Requires at least: 5.8.3
 Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 6.1.0
-WC tested up to: 11.2.1
-Stable tag: 1.16.0
+WC tested up to: 11.3.1
+Stable tag: 1.16.1
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -135,6 +135,15 @@ Go to [https://www.dintero.com/contact-us](https://www.dintero.com/contact-us?ut
 6. Gift cards and Discount cards available.
 7. Remove headaches and manage your reconciliation, reports, transactions, refunds (transaction level), Gift Cards, payment methods, and more in the Dintero backoffice.
 == Changelog ==
+= 2026.12.03    - version 1.16.1 =
+* Fix           - Fixed customers sometimes being able to pay twice from the "Pay for order" page when their first payment had not yet been registered on the order. They are now sent to the order confirmation page.
+* Fix           - Improved how orders are matched to their Dintero payment. An order whose payment does not match its total is now put on hold.
+* Fix           - Fixed orders sometimes being paid without shipping and address on embedded and pop-out checkout, mainly from the Facebook in-app browser on iPhone. The customer is now asked to check the updated order and try again.
+* Fix           - Fixed the checkout reloading without placing the order when the customer changed shipping option in the Dintero checkout and then quickly chose a payment method. The shipping option chosen in Dintero is now applied to the WooCommerce order before the order total is checked.
+* Fix           - Fixed the delivery name and phone from an earlier "Ship to a different address" order being sent to Dintero on a later order shipped to the billing address, which made the delivery address in Dintero differ from the WooCommerce order.
+* Fix           - Fixed PHP warnings (Undefined array key, and Trying to access array offset on false) logged when some or all of the plugin's settings had never been saved.
+* Fix           - Fixed the 'krokedil_wp_api_mask_log_data' filter not turning off the masking of personal data in the plugin log. Returning false from the filter now logs customer data unmasked, for example while debugging.
+
 = 2026.11.04    - version 1.16.0 =
 * Feature       - Subscriptions and regular products can now be bought in the same cart with Dintero Checkout. The whole order is paid with the subscription profile, and the saved card is used for the renewals. Merchants can turn this off with the 'dintero_checkout_allow_mixed_cart' filter.
 * Fix           - Fixed subscription renewals being sent to Dintero with the parent order's shipping method when the renewal uses another one.

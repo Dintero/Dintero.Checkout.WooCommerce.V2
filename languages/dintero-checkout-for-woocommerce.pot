@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: "
 "https://wordpress.org/support/plugin/Dintero.Checkout.WooCommerce.V2\n"
-"POT-Creation-Date: 2026-05-28 12:29:34+00:00\n"
+"POT-Creation-Date: 2026-12-03 09:01:45+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -14,44 +14,78 @@ msgstr ""
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "X-Generator: grunt-wp-i18n 1.0.4\n"
 
-#: classes/class-dintero-checkout-assets.php:207
+#: classes/class-dintero-checkout-assets.php:219
 msgid "Payment in progress"
 msgstr ""
 
-#: classes/class-dintero-checkout-assets.php:211
+#: classes/class-dintero-checkout-assets.php:223
 msgid "The cart was modified. Please try again."
 msgstr ""
 
-#: classes/class-dintero-checkout-callback.php:181
+#: classes/class-dintero-checkout-assets.php:232
+msgid "Failed to update order. Please try again."
+msgstr ""
+
+#: classes/class-dintero-checkout-callback.php:170
+msgid ""
+"Dintero could not be reached to confirm the payment, and no further "
+"attempts will be made. Check the payment in the Dintero Backoffice."
+msgstr ""
+
+#: classes/class-dintero-checkout-callback.php:240
 msgid "The order was CANCELED in the Dintero."
 msgstr ""
 
-#: classes/class-dintero-checkout-callback.php:195
+#: classes/class-dintero-checkout-callback.php:254
 msgid "The order was not approved by Dintero."
 msgstr ""
 
 #: classes/class-dintero-checkout-confirmation.php:48
+#: classes/class-dintero-checkout-confirmation.php:101
+#: classes/class-dintero-checkout-confirmation.php:109
 msgid ""
 "Something went wrong with completing the order. Please try again or contact "
 "the store."
 msgstr ""
 
-#: classes/class-dintero-checkout-confirmation.php:90
+#: classes/class-dintero-checkout-confirmation.php:137
+msgid ""
+"The customer returned from Dintero, but the payment could not be verified "
+"because Dintero could not be reached. The order will be updated when "
+"Dintero sends its callback."
+msgstr ""
+
+#: classes/class-dintero-checkout-confirmation.php:143
+msgid ""
+"Thank you. We are confirming your payment, and you will receive an order "
+"confirmation by email once it is done."
+msgstr ""
+
+#: classes/class-dintero-checkout-confirmation.php:160
 msgid "The customer failed to authorize the payment."
 msgstr ""
 
-#: classes/class-dintero-checkout-confirmation.php:93
+#: classes/class-dintero-checkout-confirmation.php:163
 msgid ""
 "The transaction was rejected by Dintero, or an error occurred during "
 "transaction processing."
 msgstr ""
 
-#: classes/class-dintero-checkout-confirmation.php:97
+#: classes/class-dintero-checkout-confirmation.php:167
 msgid "The customer canceled the checkout payment."
 msgstr ""
 
-#: classes/class-dintero-checkout-confirmation.php:100
+#: classes/class-dintero-checkout-confirmation.php:170
 msgid "The transaction capture operation failed during auto-capture."
+msgstr ""
+
+#: classes/class-dintero-checkout-embedded.php:76
+#: classes/class-dintero-checkout-gateway.php:253
+msgid "An error occurred while processing the payment. Please try again."
+msgstr ""
+
+#: classes/class-dintero-checkout-embedded.php:96
+msgid "Your order has been updated. Please check it and try again."
 msgstr ""
 
 #: classes/class-dintero-checkout-gateway.php:43
@@ -61,26 +95,26 @@ msgstr ""
 msgid "Dintero Checkout"
 msgstr ""
 
-#: classes/class-dintero-checkout-gateway.php:251
-msgid "An error occurred while processing the payment. Please try again."
+#: classes/class-dintero-checkout-gateway.php:341
+msgid "The checkout was refreshed. Please check your order and try again."
 msgstr ""
 
-#: classes/class-dintero-checkout-gateway.php:323
+#: classes/class-dintero-checkout-gateway.php:405
 msgid "Customer redirected to Dintero payment page."
 msgstr ""
 
-#: classes/class-dintero-checkout-gateway.php:348
+#: classes/class-dintero-checkout-gateway.php:503
 msgid ""
 "Refunds are only possible for orders that have been completed. If you have "
 "an order that has not been completed and needs to be canceled, set the "
 "order status to \"Canceled\"."
 msgstr ""
 
-#: classes/class-dintero-checkout-gateway.php:372
+#: classes/class-dintero-checkout-gateway.php:527
 msgid "Organization number:"
 msgstr ""
 
-#: classes/class-dintero-checkout-gateway.php:394
+#: classes/class-dintero-checkout-gateway.php:549
 msgid "Email address:"
 msgstr ""
 
@@ -105,8 +139,8 @@ msgid "Environment: "
 msgstr ""
 
 #: classes/class-dintero-checkout-order-management.php:85
-#: classes/class-dintero-checkout-order-management.php:204
-#: classes/class-dintero-checkout-order-management.php:287
+#: classes/class-dintero-checkout-order-management.php:205
+#: classes/class-dintero-checkout-order-management.php:284
 msgid "The order is missing a transaction ID."
 msgstr ""
 
@@ -130,66 +164,70 @@ msgstr ""
 msgid "The Dintero order has been refunded and can no longer be captured."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:153
-#. translators: the amount, the currency.
-msgid "The Dintero order has been captured. Captured amount: %1$.2f %2$s."
+#: classes/class-dintero-checkout-order-management.php:138
+msgid "The Dintero order had already been captured in Dintero."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:159
-#: classes/class-dintero-checkout-order-management.php:165
+#: classes/class-dintero-checkout-order-management.php:154
+#. translators: the amount, the currency.
+msgid "The Dintero order has been captured. Captured amount: %1$s %2$s."
+msgstr ""
+
+#: classes/class-dintero-checkout-order-management.php:160
+#: classes/class-dintero-checkout-order-management.php:166
 msgid "The Dintero order has been captured."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:187
+#: classes/class-dintero-checkout-order-management.php:188
 msgid "The Dintero order was rejected, and can therefore not be canceled."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:193
+#: classes/class-dintero-checkout-order-management.php:194
 msgid "The order must be authorized by Dintero before it can be canceled."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:212
+#: classes/class-dintero-checkout-order-management.php:213
 msgid ""
 "The Dintero order has been captured, and can therefore no longer be "
 "canceled."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:217
+#: classes/class-dintero-checkout-order-management.php:218
 msgid "The Dintero order has already been canceled."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:222
+#: classes/class-dintero-checkout-order-management.php:223
 msgid "The Dintero order has been refunded and can no longer be canceled."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:254
+#: classes/class-dintero-checkout-order-management.php:251
 msgid "The Dintero order has been canceled."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:293
+#: classes/class-dintero-checkout-order-management.php:290
 msgid ""
 "There is nothing to refund. The order has not yet been captured in "
 "WooCommerce."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:298
+#: classes/class-dintero-checkout-order-management.php:295
 msgid "The Dintero order cannot be refunded since it is canceled."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:303
+#: classes/class-dintero-checkout-order-management.php:300
 msgid "The Dintero order has already been refunded."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:343
+#: classes/class-dintero-checkout-order-management.php:338
 #. translators: the amount, the currency.
 msgid "The Dintero order has been partially refunded. Refunded amount: %1$.2f %2$s."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:348
+#: classes/class-dintero-checkout-order-management.php:343
 msgid "The Dintero order has been partially refunded."
 msgstr ""
 
-#: classes/class-dintero-checkout-order-management.php:355
+#: classes/class-dintero-checkout-order-management.php:350
 msgid "The Dintero order has been refunded."
 msgstr ""
 
@@ -212,268 +250,279 @@ msgstr ""
 msgid "Account settings"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:37
+#: classes/class-dintero-checkout-settings-fields.php:38
 msgid "Account ID"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:41
+#: classes/class-dintero-checkout-settings-fields.php:42
 msgid "Found under (SETTINGS → Account) in Dintero Backoffice."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:47
+#: classes/class-dintero-checkout-settings-fields.php:48
 msgid "Client ID"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:51
-#: classes/class-dintero-checkout-settings-fields.php:61
+#: classes/class-dintero-checkout-settings-fields.php:52
+#: classes/class-dintero-checkout-settings-fields.php:62
 msgid "Generated under (SETTINGS → API clients) in Dintero Backoffice."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:57
+#: classes/class-dintero-checkout-settings-fields.php:58
 msgid "Client secret"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:67
+#: classes/class-dintero-checkout-settings-fields.php:68
 msgid "Profile ID"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:71
+#: classes/class-dintero-checkout-settings-fields.php:72
 msgid ""
 "Test payment window profile ID. Found under (SETTINGS → Payment windows) in "
 "Dintero Backoffice."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:74
+#: classes/class-dintero-checkout-settings-fields.php:75
 msgid "Profile ID for subscriptions"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:78
+#: classes/class-dintero-checkout-settings-fields.php:79
 msgid ""
 "The profile to apply if the cart or order contain subscriptions. Found "
 "under (SETTINGS → Payment windows) in Dintero Backoffice."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:81
+#: classes/class-dintero-checkout-settings-fields.php:82
 msgid "Checkout settings"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:85
+#: classes/class-dintero-checkout-settings-fields.php:87
 msgid "Enable test mode:"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:88
+#: classes/class-dintero-checkout-settings-fields.php:90
 msgid ""
 "While in test mode, the customers will NOT be charged. Useful for testing "
 "and debugging purposes."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:93
+#: classes/class-dintero-checkout-settings-fields.php:95
 msgid "Enable logging"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:96
+#: classes/class-dintero-checkout-settings-fields.php:98
 msgid ""
 "Required for troubleshooting. Log messages older than 30 days are "
 "automatically deleted."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:101
-msgid "Checkout flow"
-msgstr ""
-
-#: classes/class-dintero-checkout-settings-fields.php:105
-msgid "Checkout Express Pop-out (recommended)"
+#: classes/class-dintero-checkout-settings-fields.php:103
+msgid "Enable SDK debug mode"
 msgstr ""
 
 #: classes/class-dintero-checkout-settings-fields.php:106
-msgid "Checkout Express Embedded"
-msgstr ""
-
-#: classes/class-dintero-checkout-settings-fields.php:107
-msgid "Checkout Redirect"
-msgstr ""
-
-#: classes/class-dintero-checkout-settings-fields.php:108
-msgid "Checkout Pop-out"
-msgstr ""
-
-#: classes/class-dintero-checkout-settings-fields.php:109
-msgid "Checkout Embedded"
+msgid ""
+"Logs the activity of the Dintero checkout SDK to the browser console. Only "
+"enable while troubleshooting, since the output contains the full payment "
+"session."
 msgstr ""
 
 #: classes/class-dintero-checkout-settings-fields.php:111
-msgid "Determines how the payment form will appear on the checkout page."
+msgid "Checkout flow"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:114
-msgid "Checkout layout"
+#: classes/class-dintero-checkout-settings-fields.php:115
+msgid "Checkout Express Pop-out (recommended)"
+msgstr ""
+
+#: classes/class-dintero-checkout-settings-fields.php:116
+msgid "Checkout Express Embedded"
 msgstr ""
 
 #: classes/class-dintero-checkout-settings-fields.php:117
-msgid "One column checkout"
+msgid "Checkout Redirect"
 msgstr ""
 
 #: classes/class-dintero-checkout-settings-fields.php:118
-msgid "Two column checkout (Dintero checkout in right column)"
+msgid "Checkout Pop-out"
 msgstr ""
 
 #: classes/class-dintero-checkout-settings-fields.php:119
-msgid "Two column checkout (Dintero checkout in left column)"
+msgid "Checkout Embedded"
 msgstr ""
 
 #: classes/class-dintero-checkout-settings-fields.php:121
+msgid "Determines how the payment form will appear on the checkout page."
+msgstr ""
+
+#: classes/class-dintero-checkout-settings-fields.php:124
+msgid "Checkout layout"
+msgstr ""
+
+#: classes/class-dintero-checkout-settings-fields.php:127
+msgid "One column checkout"
+msgstr ""
+
+#: classes/class-dintero-checkout-settings-fields.php:128
+msgid "Two column checkout (Dintero checkout in right column)"
+msgstr ""
+
+#: classes/class-dintero-checkout-settings-fields.php:129
+msgid "Two column checkout (Dintero checkout in left column)"
+msgstr ""
+
+#: classes/class-dintero-checkout-settings-fields.php:131
 msgid ""
 "Click <a href=\"https://www.dintero.com/checkout-layouts\">here</a> to read "
 "more about checkout layouts."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:128
+#: classes/class-dintero-checkout-settings-fields.php:138
 msgid "Title"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:130
+#: classes/class-dintero-checkout-settings-fields.php:140
 msgid ""
 "Payment method title (appears on checkout page if more than one payment "
 "method is available)."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:136
-#: classes/class-dintero-checkout-shipping-settings.php:50
+#: classes/class-dintero-checkout-settings-fields.php:146
+#: classes/class-dintero-checkout-shipping-settings.php:51
 msgid "Description"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:138
+#: classes/class-dintero-checkout-settings-fields.php:148
 msgid ""
 "Payment method description (appears on checkout page if more than one "
 "payment method is available)."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:141
+#: classes/class-dintero-checkout-settings-fields.php:151
 msgid "Choose your payment method in our checkout."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:145
+#: classes/class-dintero-checkout-settings-fields.php:155
 msgid "\"Go to payment\" button"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:147
+#: classes/class-dintero-checkout-settings-fields.php:157
 msgid ""
 "Customize the <em>\"Go to payment\"</em> button text that is displayed in "
 "checkout if other payment methods than Dintero Checkout are available. "
 "Leave blank to use the default (and translatable) text."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:150
+#: classes/class-dintero-checkout-settings-fields.php:160
 msgid "Enter your text here (optional)"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:155
+#: classes/class-dintero-checkout-settings-fields.php:165
 msgid "Order statuses"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:163
+#: classes/class-dintero-checkout-settings-fields.php:174
 msgid "Processing"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:164
-#: classes/class-dintero-checkout-settings-fields.php:173
+#: classes/class-dintero-checkout-settings-fields.php:175
+#: classes/class-dintero-checkout-settings-fields.php:184
 msgid "On-hold"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:172
+#: classes/class-dintero-checkout-settings-fields.php:183
 msgid "Manual review"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:178
+#: classes/class-dintero-checkout-settings-fields.php:189
 msgid "Order Management"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:182
+#: classes/class-dintero-checkout-settings-fields.php:194
 msgid "Refund by changing order status"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:183
+#: classes/class-dintero-checkout-settings-fields.php:195
 msgid ""
 "Trigger refund in Dintero when WooCommerce order status is manually changed "
 "to <u>Refunded</u>."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:189
+#: classes/class-dintero-checkout-settings-fields.php:201
 msgid "Dintero Checkout Express Settings"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:193
+#: classes/class-dintero-checkout-settings-fields.php:206
 msgid "Allowed customer types"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:197
+#: classes/class-dintero-checkout-settings-fields.php:210
 msgid "Consumers and businesses"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:198
+#: classes/class-dintero-checkout-settings-fields.php:211
 msgid "Business only"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:199
+#: classes/class-dintero-checkout-settings-fields.php:212
 msgid "Consumer only"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:203
+#: classes/class-dintero-checkout-settings-fields.php:216
 msgid "Display Shipping in Checkout Express"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:206
+#: classes/class-dintero-checkout-settings-fields.php:219
 msgid "Enable"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:207
+#: classes/class-dintero-checkout-settings-fields.php:220
 msgid ""
 "Will make the shipping selection happen in the Dintero checkout iframe "
 "instead of the shipping section in WooCommerce."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:210
-#: classes/class-dintero-checkout-settings-fields.php:211
+#: classes/class-dintero-checkout-settings-fields.php:223
+#: classes/class-dintero-checkout-settings-fields.php:224
 msgid "Allow separate shipping address"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:213
+#: classes/class-dintero-checkout-settings-fields.php:226
 msgid ""
 "By default, the billing address is used as the shipping address even if the "
 "customer provides the latter. If you want to allow separate billing and "
 "shipping address, enable this setting."
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:249
+#: classes/class-dintero-checkout-settings-fields.php:262
 msgid "Branding"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:253
+#: classes/class-dintero-checkout-settings-fields.php:267
 msgid "Logo color"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:256
+#: classes/class-dintero-checkout-settings-fields.php:270
 msgid "Default color"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:259
+#: classes/class-dintero-checkout-settings-fields.php:273
 msgid "Custom color (HEX)"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:263
-#: classes/class-dintero-checkout-settings-fields.php:265
+#: classes/class-dintero-checkout-settings-fields.php:278
+#: classes/class-dintero-checkout-settings-fields.php:280
 msgid "Logo variant"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:268
+#: classes/class-dintero-checkout-settings-fields.php:283
 msgid "Logomark"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:269
+#: classes/class-dintero-checkout-settings-fields.php:284
 msgid "Light mode"
 msgstr ""
 
-#: classes/class-dintero-checkout-settings-fields.php:270
+#: classes/class-dintero-checkout-settings-fields.php:285
 msgid "Dark mode"
 msgstr ""
 
@@ -481,69 +530,74 @@ msgstr ""
 msgid "These settings apply to the Dintero Checkout only."
 msgstr ""
 
-#: classes/class-dintero-checkout-shipping-settings.php:53
+#: classes/class-dintero-checkout-shipping-settings.php:54
 msgid ""
 "For Express checkouts, the description will appear next to the shipping "
 "option, provided shipping is displayed within the Dintero checkout. Maximum "
 "length is 200 characters; longer text will be cut off."
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:78
+#: classes/class-dintero-checkout-subscription.php:79
 msgid ""
 "This subscription has previously failed renewal, and no further renewal "
 "attempts are allowed."
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:98
+#: classes/class-dintero-checkout-subscription.php:102
 msgid ""
 "The renewal was rejected by Dintero. No further renewal attempts are "
 "allowed."
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:118
+#: classes/class-dintero-checkout-subscription.php:122
 #. translators: %s: The payment token.
 msgid "Payment token: %s"
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:121
+#: classes/class-dintero-checkout-subscription.php:125
 #. translators: %s: Extra payment token message if needed.
 msgid "Subscription renewal was made successfully via Dintero Checkout. %s"
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:293
+#: classes/class-dintero-checkout-subscription.php:319
 msgid ""
 "Change payment method to Dintero for subscription failed. Customer "
 "cancelled the checkout payment."
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:295
+#: classes/class-dintero-checkout-subscription.php:321
 msgid ""
 "Change payment method to Dintero for subscription failed. Customer did not "
 "authorize the payment."
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:297
+#: classes/class-dintero-checkout-subscription.php:323
 msgid ""
 "Change payment method to Dintero for subscription failed. An error may have "
 "occurred during transaction processing or was rejected by Dintero."
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:315
+#: classes/class-dintero-checkout-subscription.php:341
 #. translators: Error message.
 msgid "Failed to create payment token. Reason: %s"
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:323
-#. translators: Payment token.
-msgid "Payment token created: %s"
+#: classes/class-dintero-checkout-subscription.php:356
+msgid ""
+"Change payment method to Dintero for subscription failed. The Dintero "
+"transaction does not belong to this subscription."
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:518
+#: classes/class-dintero-checkout-subscription.php:367
+msgid "Payment token created."
+msgstr ""
+
+#: classes/class-dintero-checkout-subscription.php:564
 #. translators: 1: User name, 2: Existing token, 3: New token.
 msgid "%1$s updated the subscription payment token from \"%2$s\" to \"%3$s\"."
 msgstr ""
 
-#: classes/class-dintero-checkout-subscription.php:555
+#: classes/class-dintero-checkout-subscription.php:601
 msgid "Dintero payment token"
 msgstr ""
 
@@ -567,9 +621,14 @@ msgstr ""
 msgid "Background color:"
 msgstr ""
 
+#: classes/requests/class-dintero-checkout-request.php:227
+#. translators: %d: The HTTP status code.
+msgid "Unexpected response (HTTP %d) from Dintero."
+msgstr ""
+
 #: classes/requests/helpers/class-dintero-checkout-cart.php:496
 #: classes/requests/helpers/class-dintero-checkout-cart.php:519
-#: classes/requests/helpers/class-dintero-checkout-order.php:363
+#: classes/requests/helpers/class-dintero-checkout-order.php:442
 msgid "Gift card"
 msgstr ""
 
@@ -577,12 +636,12 @@ msgstr ""
 msgid "Gift card:"
 msgstr ""
 
-#: classes/requests/helpers/class-dintero-checkout-helper-base.php:252
-#: classes/requests/helpers/class-dintero-checkout-helper-base.php:285
+#: classes/requests/helpers/class-dintero-checkout-helper-base.php:254
+#: classes/requests/helpers/class-dintero-checkout-helper-base.php:287
 msgid "Rounding fee"
 msgstr ""
 
-#: classes/requests/helpers/class-dintero-checkout-order.php:251
+#: classes/requests/helpers/class-dintero-checkout-order.php:330
 msgid ""
 "This order contain a product that was permanently deleted. Cannot proceed "
 "with action."
@@ -655,33 +714,33 @@ msgstr ""
 msgid "Nope"
 msgstr ""
 
-#: dintero-checkout-for-woocommerce.php:159
-#: dintero-checkout-for-woocommerce.php:176
+#: dintero-checkout-for-woocommerce.php:172
+#: dintero-checkout-for-woocommerce.php:189
 #. translators: 1: composer command. 2: plugin directory
 msgid ""
 "Your installation of the Dintero Checkout plugin is incomplete. Please run "
 "%1$s within the %2$s directory."
 msgstr ""
 
-#: dintero-checkout-for-woocommerce.php:287
+#: dintero-checkout-for-woocommerce.php:300
 msgid "Dismiss"
 msgstr ""
 
-#: dintero-checkout-for-woocommerce.php:289
+#: dintero-checkout-for-woocommerce.php:302
 msgid "The decimal setting for prices in WooCommerce is currently set to 0."
 msgstr ""
 
-#: dintero-checkout-for-woocommerce.php:290
+#: dintero-checkout-for-woocommerce.php:303
 msgid ""
 "This may cause rounding issues with pricing and taxes. Learn more about why "
 "this can be problematic — and what to do instead: "
 msgstr ""
 
-#: dintero-checkout-for-woocommerce.php:290
+#: dintero-checkout-for-woocommerce.php:303
 msgid "Don’t display prices with 0 decimals in WooCommerce"
 msgstr ""
 
-#: dintero-checkout-for-woocommerce.php:320
+#: dintero-checkout-for-woocommerce.php:333
 msgid "Settings"
 msgstr ""
 
@@ -689,23 +748,37 @@ msgstr ""
 msgid "Select another payment method"
 msgstr ""
 
-#: includes/dintero-checkout-functions.php:217
+#: includes/dintero-checkout-functions.php:294
 #. translators: %s the Dintero transaction ID.
 msgid ""
 "The order was placed successfully, but requires further authorization by "
 "Dintero. Transaction ID: %s"
 msgstr ""
 
-#: includes/dintero-checkout-functions.php:229
+#: includes/dintero-checkout-functions.php:306
 msgid "The order has been authorized."
 msgstr ""
 
-#: includes/dintero-checkout-functions.php:231
+#: includes/dintero-checkout-functions.php:308
 #. translators: %s the Dintero transaction ID.
 msgid "The order was placed successfully via Dintero Checkout. Transaction ID: %s"
 msgstr ""
 
-#: includes/dintero-checkout-functions.php:288
+#: includes/dintero-checkout-functions.php:354
+#. translators: 1: The Dintero transaction id. 2: The reason the transaction
+#. was rejected.
+msgid "The Dintero transaction %1$s was not applied to this order. %2$s"
+msgstr ""
+
+#: includes/dintero-checkout-functions.php:477
+#. translators: 1: The Dintero transaction id. 2: The paid amount. 3: The paid
+#. currency.
+msgid ""
+"The Dintero transaction %1$s is for %2$s %3$s, which does not match the "
+"order total. Check the payment in Dintero before fulfilling the order."
+msgstr ""
+
+#: includes/dintero-checkout-functions.php:523
 #. translators: %s the error message.
 msgid ""
 "The order was completed, but the confirmation step failed due to a WP "
