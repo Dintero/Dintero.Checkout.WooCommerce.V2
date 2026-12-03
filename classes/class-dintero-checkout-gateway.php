@@ -294,12 +294,59 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 				throw new Exception();
 			}
 
+			$this->maybe_release_session_reference( $reference, $order );
+
 			$order->update_meta_data( '_dintero_merchant_reference', $reference );
 			$order->save();
 
 			return array(
 				'result' => 'success',
 			);
+		}
+
+		/**
+		 * Take the session's merchant reference from earlier orders in the session, unless its Dintero session is paid.
+		 *
+		 * An earlier order keeps the reference when its payment never completed and the cart then changed.
+		 *
+		 * @param string   $reference The merchant reference from the WC session.
+		 * @param WC_Order $order The order being placed.
+		 * @throws Exception If the session is paid or its state cannot be checked, after resetting the session.
+		 * @return void
+		 */
+		private function maybe_release_session_reference( $reference, $order ) {
+			$other_order_ids = Dintero_Checkout_Order::get_other_order_ids_with_reference( $reference, $order );
+			if ( empty( $other_order_ids ) ) {
+				return;
+			}
+
+			$other_orders = array_filter( array_map( 'wc_get_order', $other_order_ids ) );
+			$other_paid   = false;
+			foreach ( $other_orders as $other_order ) {
+				$other_paid = $other_paid || ! empty( $other_order->get_date_paid() ) || ! empty( $other_order->get_meta( '_dintero_transaction_id' ) );
+			}
+
+			// Only reached on a reference collision, so the extra request does not slow down an ordinary checkout.
+			$session_id = WC()->session->get( 'dintero_checkout_session_id' );
+			$session    = ( $other_paid || empty( $session_id ) ) ? null : Dintero()->api->get_session( $session_id, true );
+			if ( $other_paid || ! is_array( $session ) || ! empty( $session['transaction_id'] ) ) {
+				if ( $other_paid ) {
+					$reason = 'that order has a payment';
+				} else {
+					$reason = is_array( $session ) ? "the session $session_id is paid" : "the session $session_id could not be checked";
+				}
+				Dintero_Checkout_Logger::log( "PROCESS PAYMENT EMBEDDED ERROR [reference]: The merchant reference $reference belongs to order id " . implode( ', ', $other_order_ids ) . " and $reason. Starting a new Dintero session for order id: {$order->get_id()}." );
+				dintero_unset_sessions();
+				WC()->session->reload_checkout = true;
+				throw new Exception( __( 'The checkout was refreshed. Please check your order and try again.', 'dintero-checkout-for-woocommerce' ) );
+			}
+
+			foreach ( $other_orders as $other_order ) {
+				$other_order->delete_meta_data( '_dintero_merchant_reference' );
+				$other_order->save();
+			}
+
+			Dintero_Checkout_Logger::log( "PROCESS PAYMENT EMBEDDED [reference]: Moved the merchant reference $reference of the unpaid session $session_id from order id " . implode( ', ', $other_order_ids ) . " to order id {$order->get_id()}." );
 		}
 
 		/**
@@ -310,8 +357,23 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 		 * @throws Exception If the API call fails.
 		 */
 		public function process_redirect_payment( $order ) {
+			$previous_reference = strval( $order->get_meta( '_dintero_merchant_reference' ) );
+
 			// Stored before the session is created, since the request sends the stored reference.
 			Dintero_Checkout_Order::maybe_set_merchant_reference( $order );
+
+			// An earlier attempt may already be paid while its callback is still pending, so do not let the customer pay twice.
+			$is_same_reference = ! empty( $previous_reference ) && $previous_reference === $order->get_meta( '_dintero_merchant_reference' );
+			if ( $is_same_reference && ! Dintero_Checkout_Subscription::is_change_payment_method() ) {
+				$paid_redirect_url = $this->get_paid_transaction_redirect_url( $order );
+				if ( ! empty( $paid_redirect_url ) ) {
+					return array(
+						'result'   => 'success',
+						'redirect' => $paid_redirect_url,
+						'order_id' => $order->get_id(),
+					);
+				}
+			}
 
 			if ( 0.0 === floatval( $order->get_total() ) ) {
 				$session = Dintero()->api->create_payment_token( $order->get_id() );
@@ -348,6 +410,79 @@ if ( class_exists( 'WC_Payment_Gateway' ) ) {
 				'redirect' => $session['url'],
 				'order_id' => $order->get_id(),
 			);
+		}
+
+		/**
+		 * Get the return URL for a transaction that has already paid the order under its merchant reference.
+		 *
+		 * The return URL confirms the order the same way as when Dintero redirects the customer back.
+		 *
+		 * @param WC_Order $order The WC order.
+		 * @return string The return URL, or an empty string if no paid transaction was found.
+		 */
+		private function get_paid_transaction_redirect_url( $order ) {
+			$merchant_reference = strval( $order->get_meta( '_dintero_merchant_reference' ) );
+			// Dintero returns 10 transactions by default and rejects a limit above 100.
+			$transactions = Dintero()->api->get_transactions(
+				array(
+					'merchant_reference' => $merchant_reference,
+					'limit'              => 100,
+				),
+				true
+			);
+
+			// Failing open keeps order-pay working when the lookup fails, as it did before the lookup existed.
+			if ( is_wp_error( $transactions ) ) {
+				Dintero_Checkout_Logger::log( "[PROCESS_PAYMENT]: Could not check for an earlier paid transaction for order id: {$order->get_id()}. Error: {$transactions->get_error_message()}" );
+				return '';
+			}
+
+			foreach ( (array) $transactions as $transaction ) {
+				if ( ! is_array( $transaction ) ) {
+					continue;
+				}
+
+				$transaction_id = $transaction['id'] ?? '';
+				if ( ! dintero_is_payable_transaction( $transaction ) || ! $this->is_transaction_for_this_payment( $order, $transaction ) || true !== dintero_verify_transaction_for_order( $order, $transaction, $transaction_id ) ) {
+					continue;
+				}
+
+				Dintero_Checkout_Logger::log( "[PROCESS_PAYMENT]: Order id: {$order->get_id()} is already paid by transaction ID: $transaction_id. Confirming it instead of creating a new session." );
+				return add_query_arg(
+					array(
+						'gateway'            => 'dintero',
+						'merchant_reference' => $merchant_reference,
+						'transaction_id'     => $transaction_id,
+					),
+					home_url()
+				);
+			}
+
+			return '';
+		}
+
+		/**
+		 * Whether a transaction matches the order's amount and currency, and was made after the order was created.
+		 *
+		 * Another store on the same Dintero account can use the same order number as merchant reference.
+		 *
+		 * @param WC_Order $order The WC order.
+		 * @param array    $transaction The transaction from Dintero.
+		 * @return bool
+		 */
+		private function is_transaction_for_this_payment( $order, $transaction ) {
+			if ( intval( $transaction['amount'] ?? -1 ) !== Dintero_Checkout_Helper_Base::format_number( $order->get_total() ) ) {
+				return false;
+			}
+
+			if ( strtoupper( strval( $transaction['currency'] ?? '' ) ) !== strtoupper( $order->get_currency() ) ) {
+				return false;
+			}
+
+			// The margin allows for clock drift between the store and Dintero.
+			$created_at    = strtotime( strval( $transaction['created_at'] ?? '' ) );
+			$order_created = $order->get_date_created();
+			return false !== $created_at && null !== $order_created && $created_at >= $order_created->getTimestamp() - 10 * MINUTE_IN_SECONDS;
 		}
 
 		/**

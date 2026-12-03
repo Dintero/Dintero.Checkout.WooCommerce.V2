@@ -812,6 +812,14 @@ jQuery( function ( $ ) {
                             } catch ( err ) {
                                 console.log( "catch error" );
                                 console.error( err );
+
+                                // The session was reset, so the page needs a new Dintero session.
+                                if ( data.reload ) {
+                                    dinteroCheckoutForWooCommerce.failOrder( "submission", "Checkout reload", callback );
+                                    window.location.reload();
+                                    return;
+                                }
+
                                 if ( data.messages ) {
                                     // Strip HTML code from messages.
                                     const messages = data.messages.replace( /<\/?[^>]+(>|$)\s+/g, "" );
@@ -820,6 +828,12 @@ jQuery( function ( $ ) {
                                         dinteroCheckoutParams.SID + " | Checkout error | " + messages,
                                     );
                                     dinteroCheckoutForWooCommerce.failOrder( "submission", messages, callback );
+
+                                    // The session no longer matches the posted checkout (e.g., autofill skipped update_checkout). Send the posted address and shipping to Dintero.
+                                    if ( data.refresh ) {
+                                        dinteroCheckoutForWooCommerce.delayUpdateCheckout();
+                                        return;
+                                    }
                                 } else {
                                     dinteroCheckoutForWooCommerce.logToFile(
                                         dinteroCheckoutParams.SID + " | Checkout error | No message",
