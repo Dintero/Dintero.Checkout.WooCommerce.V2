@@ -123,22 +123,32 @@ class LogMasking {
 	public static function mask( $data ) {
 		// A failure here costs the entry, it never lets an unmasked one through.
 		try {
-			if ( ! Masking::is_enabled( self::SLUG ) ) {
-				return self::mask_secrets( $data );
-			}
-
-			self::register();
-
-			if ( ! is_array( $data ) ) {
-				return KeyMasker::mask( $data );
-			}
-
-			// Restore from the allow listed entry, so only key name hits are undone, never an allow list.
-			$fielded = FieldMasker::mask( $data, self::fields() );
-			return self::restore_kept( KeyMasker::mask( $fielded ), $fielded );
+			return self::mask_auth_values( self::mask_entry( $data ) );
 		} catch ( \Throwable $e ) {
 			return array( 'error' => KeyMasker::FAILED );
 		}
+	}
+
+	/**
+	 * Mask an entry by key name and the field rules, or only its secrets if masking is off.
+	 *
+	 * @param array|string $data The log entry.
+	 * @return array|string
+	 */
+	private static function mask_entry( $data ) {
+		if ( ! Masking::is_enabled( self::SLUG ) ) {
+			return self::mask_secrets( $data );
+		}
+
+		self::register();
+
+		if ( ! is_array( $data ) ) {
+			return KeyMasker::mask( $data );
+		}
+
+		// Restore from the allow listed entry, so only key name hits are undone, never an allow list.
+		$fielded = FieldMasker::mask( $data, self::fields() );
+		return self::restore_kept( KeyMasker::mask( $fielded ), $fielded );
 	}
 
 	/**
@@ -155,6 +165,26 @@ class LogMasking {
 
 		// Nothing is field masked here, so the kept keys come back from the entry as it was logged.
 		return self::restore_kept( KeyMasker::mask( $data ), $data );
+	}
+
+	/**
+	 * Mask a Basic or Bearer credential anywhere inside a string, at any depth of the entry.
+	 *
+	 * @param mixed $data The masked entry.
+	 * @return mixed
+	 */
+	private static function mask_auth_values( $data ) {
+		if ( is_array( $data ) ) {
+			return array_map( array( self::class, 'mask_auth_values' ), $data );
+		}
+
+		if ( ! is_string( $data ) ) {
+			return $data;
+		}
+
+		// The package only catches a string that starts with the scheme. 16+ characters keeps "Basic settings".
+		$masked = preg_replace( '/\b(Basic|Bearer)\s+[A-Za-z0-9._~+\/=-]{16,}/i', '$1 ' . KeyMasker::REDACTED, $data );
+		return null === $masked ? KeyMasker::REDACTED : $masked;
 	}
 
 	/**
