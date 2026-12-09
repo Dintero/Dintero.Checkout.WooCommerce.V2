@@ -1,0 +1,4 @@
+Type: Fix
+Needs Documentation: no
+
+Fixed refunded shipping and fees being sent to Dintero with the wrong VAT.
