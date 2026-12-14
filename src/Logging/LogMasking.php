@@ -31,11 +31,11 @@ class LogMasking {
 	const ADDRESS_KEPT = array( 'postal_code', 'postal_place', 'country' );
 
 	/**
-	 * Key names masked wherever they appear, on top of the package defaults.
+	 * Personal data key names masked wherever they appear, on top of the package defaults.
 	 *
 	 * @var string[]
 	 */
-	private static $key_names = array(
+	private static $personal_keys = array(
 		'first_name',
 		'last_name',
 		'email',
@@ -45,6 +45,14 @@ class LogMasking {
 		'business_name',
 		'organization_number',
 		'customer_ip',
+	);
+
+	/**
+	 * Secret key names masked wherever they appear, even when the filter turns masking off.
+	 *
+	 * @var string[]
+	 */
+	private static $secret_keys = array(
 		// PSP operation links carry an access_token that lets whoever holds one submit the payment.
 		'href',
 		// Hosted payment pages and invoices, each reachable by anyone holding the URL.
@@ -89,7 +97,7 @@ class LogMasking {
 			return;
 		}
 
-		KeyMasker::add_keys( self::$key_names );
+		KeyMasker::add_keys( array_merge( self::$secret_keys, self::$personal_keys ) );
 		self::$registered = true;
 	}
 
@@ -110,27 +118,73 @@ class LogMasking {
 	 * Mask a formatted log entry, or a plain log message.
 	 *
 	 * @param array|string $data The log entry.
-	 * @return array|string The masked entry, the entry as it was if masking is off, or the failure marker.
+	 * @return array|string The masked entry, only its secrets masked if masking is off, or the failure marker.
 	 */
 	public static function mask( $data ) {
-		if ( ! Masking::is_enabled( self::SLUG ) ) {
-			return $data;
-		}
-
 		// A failure here costs the entry, it never lets an unmasked one through.
 		try {
-			self::register();
-
-			if ( ! is_array( $data ) ) {
-				return KeyMasker::mask( $data );
-			}
-
-			// Restore from the allow listed entry, so only key name hits are undone, never an allow list.
-			$fielded = FieldMasker::mask( $data, self::fields() );
-			return self::restore_kept( KeyMasker::mask( $fielded ), $fielded );
+			return self::mask_auth_values( self::mask_entry( $data ) );
 		} catch ( \Throwable $e ) {
 			return array( 'error' => KeyMasker::FAILED );
 		}
+	}
+
+	/**
+	 * Mask an entry by key name and the field rules, or only its secrets if masking is off.
+	 *
+	 * @param array|string $data The log entry.
+	 * @return array|string
+	 */
+	private static function mask_entry( $data ) {
+		if ( ! Masking::is_enabled( self::SLUG ) ) {
+			return self::mask_secrets( $data );
+		}
+
+		self::register();
+
+		if ( ! is_array( $data ) ) {
+			return KeyMasker::mask( $data );
+		}
+
+		// Restore from the allow listed entry, so only key name hits are undone, never an allow list.
+		$fielded = FieldMasker::mask( $data, self::fields() );
+		return self::restore_kept( KeyMasker::mask( $fielded ), $fielded );
+	}
+
+	/**
+	 * Mask only the credentials and tokens, for when the filter has turned masking off.
+	 *
+	 * @param array|string $data The log entry.
+	 * @return array|string
+	 */
+	private static function mask_secrets( $data ) {
+		// Flag first, so a failure below can never leave the dropped personal data keys marked as registered.
+		self::$registered = false;
+		KeyMasker::reset_keys();
+		KeyMasker::add_keys( self::$secret_keys );
+
+		// Nothing is field masked here, so the kept keys come back from the entry as it was logged.
+		return self::restore_kept( KeyMasker::mask( $data ), $data );
+	}
+
+	/**
+	 * Mask a Basic or Bearer credential anywhere inside a string, at any depth of the entry.
+	 *
+	 * @param mixed $data The masked entry.
+	 * @return mixed
+	 */
+	private static function mask_auth_values( $data ) {
+		if ( is_array( $data ) ) {
+			return array_map( array( self::class, 'mask_auth_values' ), $data );
+		}
+
+		if ( ! is_string( $data ) ) {
+			return $data;
+		}
+
+		// The package only catches a string that starts with the scheme. 16+ characters keeps "Basic settings".
+		$masked = preg_replace( '/\b(Basic|Bearer)\s+[A-Za-z0-9._~+\/=-]{16,}/i', '$1 ' . KeyMasker::REDACTED, $data );
+		return null === $masked ? KeyMasker::REDACTED : $masked;
 	}
 
 	/**

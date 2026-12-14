@@ -392,7 +392,13 @@ class Dintero_Checkout_Order extends Dintero_Checkout_Helper_Base {
 		$fee_total     = floatval( $order_item->get_total() );
 		$fee_total_tax = floatval( $order_item->get_total_tax() );
 
-		$name       = $order_item->get_name();
+		// A refund holds negative amounts, while Dintero expects positive amounts on refund lines as well.
+		if ( $this->is_refund ) {
+			$fee_total     = abs( $fee_total );
+			$fee_total_tax = abs( $fee_total_tax );
+		}
+
+		$name      = $order_item->get_name();
 		$amount     = absint( self::format_number( $fee_total + $fee_total_tax ) );
 		$vat_amount = absint( self::format_number( $fee_total_tax ) );
 
@@ -471,6 +477,12 @@ class Dintero_Checkout_Order extends Dintero_Checkout_Helper_Base {
 
 		$shipping_cost = floatval( $shipping_item->get_total() );
 		$shipping_tax  = floatval( $shipping_item->get_total_tax() );
+
+		// A refund holds negative amounts, while Dintero expects positive amounts on refund lines as well.
+		if ( $this->is_refund ) {
+			$shipping_cost = abs( $shipping_cost );
+			$shipping_tax  = abs( $shipping_tax );
+		}
 
 		$description = $this->get_shipping_method_option( $shipping_item, 'dintero_description' );
 
@@ -600,6 +612,12 @@ class Dintero_Checkout_Order extends Dintero_Checkout_Helper_Base {
 
 			$shipping_total     = floatval( $shipping_line->get_total() );
 			$shipping_total_tax = floatval( $shipping_line->get_total_tax() );
+
+			// A refund holds negative amounts, while Dintero expects positive amounts on refund lines as well.
+			if ( $this->is_refund ) {
+				$shipping_total     = abs( $shipping_total );
+				$shipping_total_tax = abs( $shipping_total_tax );
+			}
 
 			return array(
 				'id'          => $id,
