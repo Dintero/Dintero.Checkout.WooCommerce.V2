@@ -2,11 +2,11 @@
 Contributors: dintero, krokedil, NiklasHogefjord
 Tags: woocommerce, dintero, ecommerce, e-commerce, checkout
 Requires at least: 5.8.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 6.1.0
-WC tested up to: 11.3.1
-Stable tag: 1.16.1
+WC tested up to: 11.3.2
+Stable tag: 1.16.2
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -135,6 +135,10 @@ Go to [https://www.dintero.com/contact-us](https://www.dintero.com/contact-us?ut
 6. Gift cards and Discount cards available.
 7. Remove headaches and manage your reconciliation, reports, transactions, refunds (transaction level), Gift Cards, payment methods, and more in the Dintero backoffice.
 == Changelog ==
+= 2026.12.14    - version 1.16.2 =
+* Fix           - Fixed refunded shipping and fees being sent to Dintero with the wrong VAT.
+* Fix           - API credentials, access tokens and payment links are now kept masked in the plugin log when masking is turned off with the 'krokedil_wp_api_mask_log_data' filter. Only customer personal data is logged unmasked.
+
 = 2026.12.03    - version 1.16.1 =
 * Fix           - Fixed customers sometimes being able to pay twice from the "Pay for order" page when their first payment had not yet been registered on the order. They are now sent to the order confirmation page.
 * Fix           - Improved how orders are matched to their Dintero payment. An order whose payment does not match its total is now put on hold.
