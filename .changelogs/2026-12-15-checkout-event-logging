@@ -1,0 +1,4 @@
+Type: Tweak
+Needs Documentation: no
+
+Payment errors, cancelled or unlockable sessions, and failures while verifying the order total in the embedded checkout are now written to the plugin log.

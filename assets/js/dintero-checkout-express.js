@@ -226,6 +226,12 @@ jQuery( function ( $ ) {
                         window.location = event.href;
                     },
                     onPaymentError( event, checkout ) {
+                        dinteroCheckoutForWooCommerce.logToFile(
+                            dinteroCheckoutParams.SID +
+                                " | Payment error" +
+                                ( event.error ? ": " + event.error : "" ) +
+                                ". Resetting the checkout.",
+                        );
                         checkout.destroy();
 
                         $.ajax( {
@@ -243,6 +249,9 @@ jQuery( function ( $ ) {
                         } );
                     },
                     onSessionCancel( event, checkout ) {
+                        dinteroCheckoutForWooCommerce.logToFile(
+                            dinteroCheckoutParams.SID + " | Session cancelled. Resetting the checkout.",
+                        );
                         checkout.destroy();
                         dinteroCheckoutForWooCommerce.unsetSession( event.href );
                     },
@@ -260,6 +269,9 @@ jQuery( function ( $ ) {
                     },
                     onSessionLockFailed( event, checkout ) {
                         console.warn( "Failed to lock the checkout.", event );
+                        dinteroCheckoutForWooCommerce.logToFile(
+                            dinteroCheckoutParams.SID + " | Failed to lock the session.",
+                        );
                     },
                     onActivePaymentType( event, checkout ) {
                         // Unused.
@@ -782,7 +794,6 @@ jQuery( function ( $ ) {
                 },
                 dataType: "json",
                 success: ( data ) => {
-                    console.log( "order total diff: %s", data.data );
                     if ( ! data.success ) {
                         dinteroCheckoutForWooCommerce.failOrder(
                             "submit order failed",
@@ -799,9 +810,7 @@ jQuery( function ( $ ) {
                         dataType: "json",
                         success( data ) {
                             try {
-                                console.log( "try" );
                                 if ( "success" === data.result ) {
-                                    console.log( "submit order success", data );
                                     dinteroCheckoutForWooCommerce.logToFile(
                                         `${ dinteroCheckoutParams.SID } | Order ID ${ data.order_id } | Order submitted successfully.`,
                                     );
@@ -810,7 +819,6 @@ jQuery( function ( $ ) {
                                     throw "Result failed";
                                 }
                             } catch ( err ) {
-                                console.log( "catch error" );
                                 console.error( err );
 
                                 // The session was reset, so the page needs a new Dintero session.
@@ -851,8 +859,6 @@ jQuery( function ( $ ) {
                             }
                         },
                         error( data ) {
-                            console.log( "error data", data );
-                            console.log( "error data response text", data.responseText );
                             try {
                                 dinteroCheckoutForWooCommerce.logToFile(
                                     dinteroCheckoutParams.SID + " | AJAX error | " + JSON.stringify( data ),
@@ -866,7 +872,10 @@ jQuery( function ( $ ) {
                         },
                     } );
                 },
-                error: () => {
+                error: ( xhr, textStatus ) => {
+                    dinteroCheckoutForWooCommerce.logToFile(
+                        `${ dinteroCheckoutParams.SID } | Order total verification request failed | ${ textStatus } (HTTP ${ xhr.status }).`,
+                    );
                     dinteroCheckoutForWooCommerce.failOrder(
                         "submit order failed",
                         dinteroCheckoutParams.verifyOrderTotalError,
@@ -877,8 +886,6 @@ jQuery( function ( $ ) {
         },
 
         failOrder( event, errorMessage, callback ) {
-            console.log( "fail order" );
-
             // The payment attempt failed and the customer stays on the checkout to retry, so lift the freeze to resume session updates (including the refreshSession below).
             dinteroCheckoutForWooCommerce.resumeCheckout( "the order could not be submitted" );
 
