@@ -144,6 +144,7 @@ class Dintero_Checkout_Ajax extends WC_AJAX {
 		$session = Dintero()->api->get_session( $id );
 
 		if ( is_wp_error( $session ) ) {
+			Dintero_Checkout_Logger::log( "VERIFY ERROR [session]: Could not retrieve the session $id to verify the order total: {$session->get_error_message()}. The order is not submitted." );
 			wp_send_json_error( $session->get_error_message() );
 		}
 
